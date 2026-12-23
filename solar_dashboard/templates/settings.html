@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Panel Monitor - Settings</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #1e293b;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .navbar-brand span {
+            color: #fbbf24;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: #334155;
+            color: #fff;
+        }
+
+        .nav-link.active {
+            background: #3b82f6;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .card {
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: #f1f5f9;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+
+        .form-group input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #334155;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .form-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+        }
+
+        .form-group input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            border: none;
+        }
+
+        .range-value {
+            display: inline-block;
+            background: #334155;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            color: #3b82f6;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .alert {
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid #10b981;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <span>🌞</span> Solar Monitor
+        </div>
+        <div class="navbar-menu">
+            <a href="/" class="nav-link">Dashboard</a>
+            <a href="/logs" class="nav-link">Logs</a>
+            <a href="/settings" class="nav-link active">Settings</a>
+            <a href="/logout" class="nav-link">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="alert alert-success" id="successAlert">
+            ✅ Settings saved successfully!
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">⚙️ System Settings</h2>
+            
+            <form id="settingsForm">
+                <div class="form-group">
+                    <label for="checkInterval">
+                        Check Interval (seconds)
+                        <span class="range-value" id="intervalValue">300</span>
+                    </label>
+                    <input type="range" id="checkInterval" min="60" max="3600" step="60" value="300">
+                    <small style="color: #94a3b8; display: block; margin-top: 8px;">
+                        How often to automatically check the panel (1 minute to 1 hour)
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="wipeCycles">
+                        Cleaning Wipes
+                        <span class="range-value" id="wipesValue">3</span>
+                    </label>
+                    <input type="range" id="wipeCycles" min="1" max="10" step="1" value="3">
+                    <small style="color: #94a3b8; display: block; margin-top: 8px;">
+                        Number of back-and-forth wipes when cleaning
+                    </small>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    💾 Save Settings
+                </button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">ℹ️ Information</h2>
+            <div style="color: #94a3b8; line-height: 1.8;">
+                <p><strong>Username:</strong> admin</p>
+                <p><strong>Default Password:</strong> the configured dashboard password</p>
+                <p style="margin-top: 16px; color: #fbbf24;">
+                    ⚠️ Remember to change the default password in the code!
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const intervalSlider = document.getElementById('checkInterval');
+        const intervalValue = document.getElementById('intervalValue');
+        const wipesSlider = document.getElementById('wipeCycles');
+        const wipesValue = document.getElementById('wipesValue');
+        const form = document.getElementById('settingsForm');
+        const successAlert = document.getElementById('successAlert');
+
+        // Update display values
+        intervalSlider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value);
+            const mins = Math.floor(val / 60);
+            intervalValue.textContent = mins > 0 ? `${mins} min` : `${val} sec`;
+        });
+
+        wipesSlider.addEventListener('input', (e) => {
+            wipesValue.textContent = e.target.value;
+        });
+
+        // Load current settings
+        function loadSettings() {
+            fetch('/api/status')
+                .then(r => r.json())
+                .then(data => {
+                    intervalSlider.value = data.check_interval;
+                    wipesSlider.value = data.wipe_cycles;
+                    intervalSlider.dispatchEvent(new Event('input'));
+                    wipesSlider.dispatchEvent(new Event('input'));
+                });
+        }
+
+        // Save settings
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const settings = {
+                check_interval: parseInt(intervalSlider.value),
+                wipe_cycles: parseInt(wipesSlider.value)
+            };
+            
+            fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(settings)
+            })
+            .then(() => {
+                successAlert.style.display = 'block';
+                setTimeout(() => {
+                    successAlert.style.display = 'none';
+                }, 3000);
+            });
+        });
+
+        loadSettings();
+    </script>
+</body>
+</html>

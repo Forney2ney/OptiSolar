@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.env
+.env.*
+solar_panel_log.txt
+solar_panel_stats.json
+camera_test.jpg
+test.jpg

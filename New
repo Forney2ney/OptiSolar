@@ -1,0 +1,32 @@
+from gpiozero import AngularServo
+from time import sleep
+
+# Create servo with appropriate pulse width parameters
+servo = AngularServo(18, min_pulse_width=0.0006, max_pulse_width=0.0023)
+
+def smooth_move(start_angle, end_angle, steps=20, delay=0.05):
+    """
+    Move servo smoothly between two angles
+    """
+    if start_angle < end_angle:
+        angle_range = range(int(start_angle), int(end_angle) + 1, 1)
+    else:
+        angle_range = range(int(start_angle), int(end_angle) - 1, -1)
+    
+    for angle in angle_range:
+        servo.angle = angle
+        sleep(delay)
+
+while True:
+    # Smooth movement to 90 degrees
+    smooth_move(0, 90)
+    sleep(1)
+    
+    # Smooth movement to -90 degrees
+    smooth_move(90, -90)
+    sleep(1)
+    
+    # Smooth movement back to 0
+    smooth_move(-90, 0)
+    sleep(1)
+ 

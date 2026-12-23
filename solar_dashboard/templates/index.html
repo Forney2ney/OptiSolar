@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Panel Monitor - Dashboard</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #1e293b;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .navbar-brand span {
+            color: #fbbf24;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: #334155;
+            color: #fff;
+        }
+
+        .nav-link.active {
+            background: #3b82f6;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #f1f5f9;
+        }
+
+        .status-card {
+            text-align: center;
+        }
+
+        .status-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .status-text {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .status-text.clean {
+            color: #10b981;
+        }
+
+        .status-text.dusty {
+            color: #ef4444;
+        }
+
+        .confidence {
+            font-size: 18px;
+            color: #94a3b8;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .video-container {
+            position: relative;
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+        }
+
+        .video-feed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .live-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: #ef4444;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-clean {
+            width: 100%;
+            padding: 24px;
+            font-size: 20px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .btn-clean:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #334155;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .control-group .btn {
+            flex: 1;
+        }
+
+        .monitoring-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .monitoring-status.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .monitoring-status.inactive {
+            background: rgba(148, 163, 184, 0.2);
+            color: #94a3b8;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .control-group {
+                flex-direction: column;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1e293b;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <span>🌞</span> Solar Monitor
+        </div>
+        <div class="navbar-menu">
+            <a href="/" class="nav-link active">Dashboard</a>
+            <a href="/logs" class="nav-link">Logs</a>
+            <a href="/settings" class="nav-link">Settings</a>
+            <a href="/logout" class="nav-link">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Status Overview -->
+        <div class="grid">
+            <div class="card status-card">
+                <h3 class="card-title">Current Status</h3>
+                <div class="status-icon" id="statusIcon">🔍</div>
+                <div class="status-text" id="statusText">Checking...</div>
+                <div class="confidence" id="confidenceText">--</div>
+                <div style="margin-top: 12px;">
+                    <span class="monitoring-status inactive" id="monitoringStatus">
+                        <span>⏸️</span> Monitoring Inactive
+                    </span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">📹 Live Camera Feed</h3>
+                <div class="video-container">
+                    <div class="live-badge">
+                        <div class="live-dot"></div>
+                        LIVE
+                    </div>
+                    <img src="/video_feed" class="video-feed" alt="Camera Feed">
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">📊 Statistics</h3>
+                <div class="stat-item">
+                    <span class="stat-label">Total Checks</span>
+                    <span class="stat-value" id="totalChecks">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Total Cleans</span>
+                    <span class="stat-value" id="totalCleans">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Clean Count</span>
+                    <span class="stat-value" id="cleanCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Dusty Count</span>
+                    <span class="stat-value" id="dustyCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Last Clean</span>
+                    <span class="stat-value" id="lastClean">Never</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="card">
+            <h3 class="card-title">🎮 Controls</h3>
+            <div class="control-group">
+                <button class="btn btn-primary" id="btnStartMonitoring">
+                    ▶️ Start Auto Monitor
+                </button>
+                <button class="btn btn-danger" id="btnStopMonitoring">
+                    ⏸️ Stop Auto Monitor
+                </button>
+            </div>
+            <div class="control-group">
+                <button class="btn btn-success" id="btnCheckNow">
+                    🔍 Check Now
+                </button>
+            </div>
+            <button class="btn btn-clean" id="btnCleanNow">
+                🧹 MANUAL CLEAN
+            </button>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+            <h3 class="card-title">📝 Recent Activity</h3>
+            <div id="recentLogs" style="max-height: 200px; overflow-y: auto; font-family: monospace; font-size: 13px; line-height: 1.6;">
+                Loading logs...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+        
+        // Update status
+        function updateStatus(data) {
+            const statusText = document.getElementById('statusText');
+            const statusIcon = document.getElementById('statusIcon');
+            const confidenceText = document.getElementById('confidenceText');
+            
+            if (data.status === 'clean') {
+                statusText.textContent = 'CLEAN';
+                statusText.className = 'status-text clean';
+                statusIcon.textContent = '✨';
+            } else if (data.status === 'dusty') {
+                statusText.textContent = 'DUSTY';
+                statusText.className = 'status-text dusty pulse';
+                statusIcon.textContent = '⚠️';
+            } else if (data.status === 'checking') {
+                statusText.textContent = 'CHECKING...';
+                statusText.className = 'status-text pulse';
+                statusIcon.textContent = '🔍';
+            }
+            
+            if (data.confidence) {
+                confidenceText.textContent = `Confidence: ${data.confidence}`;
+            }
+        }
+        
+        // Fetch status
+        function fetchStatus() {
+            fetch('/api/status')
+                .then(r => r.json())
+                .then(data => {
+                    // Update monitoring status
+                    const monitoringStatus = document.getElementById('monitoringStatus');
+                    if (data.monitoring_active) {
+                        monitoringStatus.className = 'monitoring-status active';
+                        monitoringStatus.innerHTML = '<span>▶️</span> Monitoring Active';
+                    } else {
+                        monitoringStatus.className = 'monitoring-status inactive';
+                        monitoringStatus.innerHTML = '<span>⏸️</span> Monitoring Inactive';
+                    }
+                    
+                    // Update stats
+                    document.getElementById('totalChecks').textContent = data.stats.total_checks;
+                    document.getElementById('totalCleans').textContent = data.stats.total_cleans;
+                    document.getElementById('cleanCount').textContent = data.stats.clean_count;
+                    document.getElementById('dustyCount').textContent = data.stats.dusty_count;
+                    document.getElementById('lastClean').textContent = data.stats.last_clean || 'Never';
+                    
+                    // Update current status
+                    updateStatus({
+                        status: data.last_status.toLowerCase(),
+                        confidence: data.last_confidence
+                    });
+                });
+        }
+        
+        // Fetch logs
+        function fetchLogs() {
+            fetch('/api/logs')
+                .then(r => r.json())
+                .then(data => {
+                    const logsDiv = document.getElementById('recentLogs');
+                    logsDiv.innerHTML = data.logs.slice(-10).join('<br>');
+                    logsDiv.scrollTop = logsDiv.scrollHeight;
+                });
+        }
+        
+        // Socket events
+        socket.on('status_update', updateStatus);
+        
+        socket.on('new_log', (data) => {
+            const logsDiv = document.getElementById('recentLogs');
+            logsDiv.innerHTML += data.message + '<br>';
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+        });
+        
+        socket.on('cleaning_update', (data) => {
+            showToast(`🧹 Wipe ${data.wipe}/${data.total}...`);
+        });
+        
+        socket.on('cleaning_complete', () => {
+            showToast('✅ Cleaning complete!');
+        });
+        
+        // Button handlers
+        document.getElementById('btnStartMonitoring').addEventListener('click', () => {
+            fetch('/api/start_monitoring', { method: 'POST' })
+                .then(() => fetchStatus());
+        });
+        
+        document.getElementById('btnStopMonitoring').addEventListener('click', () => {
+            fetch('/api/stop_monitoring', { method: 'POST' })
+                .then(() => fetchStatus());
+        });
+        
+        document.getElementById('btnCheckNow').addEventListener('click', () => {
+            fetch('/api/check', { method: 'POST' });
+            showToast('🔍 Checking panel...');
+        });
+        
+        document.getElementById('btnCleanNow').addEventListener('click', () => {
+            if (confirm('Start manual cleaning cycle?')) {
+                fetch('/api/clean', { method: 'POST' });
+                showToast('🧹 Starting cleaning...');
+            }
+        });
+        
+        // Toast notification
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        // Initial load
+        fetchStatus();
+        fetchLogs();
+        setInterval(fetchStatus, 5000);
+        setInterval(fetchLogs, 10000);
+    </script>
+</body>
+</html>

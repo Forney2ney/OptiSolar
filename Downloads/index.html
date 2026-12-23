@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Panel Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #0f0f1e;
+            color: #fff;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .status-clean {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            animation: pulse-green 2s infinite;
+        }
+        
+        .status-dusty {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            animation: pulse-red 2s infinite;
+        }
+        
+        .status-unknown {
+            background: rgba(156, 163, 175, 0.2);
+            color: #9ca3af;
+        }
+        
+        @keyframes pulse-green {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+        }
+        
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        }
+        
+        .logout-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .card-title {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .card-subtitle {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.5);
+        }
+        
+        /* Camera Feed */
+        .camera-section {
+            margin-bottom: 2rem;
+        }
+        
+        .camera-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .camera-feed {
+            width: 100%;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #000;
+            aspect-ratio: 4/3;
+        }
+        
+        .camera-feed img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* Controls */
+        .controls {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .btn {
+            padding: 1.2rem 2rem;
+            border-radius: 15px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(34, 197, 94, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-large {
+            font-size: 1.5rem;
+            padding: 2rem;
+        }
+        
+        /* Settings */
+        .settings-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .settings-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: rgba(255,255,255,0.8);
+            font-weight: 500;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .range-value {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+            color: #667eea;
+        }
+        
+        /* Logs */
+        .logs-container {
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            padding: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+        
+        .log-line {
+            padding: 0.25rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-large {
+                font-size: 1.2rem;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>
+                ☀️ Solar Panel Monitor
+            </h1>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+        
+        <!-- Status Cards -->
+        <div class="grid">
+            <div class="card">
+                <div class="card-title">Current Status</div>
+                <div class="card-value">
+                    <span id="status-text" class="status-badge status-{{ status.classification|lower }}">
+                        {{ status.classification }}
+                    </span>
+                </div>
+                <div class="card-subtitle">
+                    Confidence: <span id="confidence">{{ "%.1f"|format(status.confidence) }}%</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">Last Check</div>
+                <div class="card-value" id="last-check">{{ status.last_check }}</div>
+                <div class="card-subtitle">
+                    <span id="monitoring-status">
+                        {% if monitoring_active %}▶️ Monitoring Active{% else %}⏸️ Monitoring Paused{% endif %}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">Total Checks</div>
+                <div class="card-value" id="total-checks">{{ status.total_checks }}</div>
+                <div class="card-subtitle">Since system start</div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">Total Cleans</div>
+                <div class="card-value" id="total-cleans">{{ status.total_cleans }}</div>
+                <div class="card-subtitle">Automatic + Manual</div>
+            </div>
+        </div>
+        
+        <!-- Camera Feed -->
+        <div class="camera-section">
+            <div class="camera-card">
+                <h2 style="margin-bottom: 1rem;">📹 Live Camera Feed</h2>
+                <div class="camera-feed">
+                    <img src="/video_feed" alt="Live Feed">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Controls -->
+        <div class="controls">
+            <button id="clean-btn" class="btn btn-primary btn-large" onclick="manualClean()">
+                🧹 CLEAN PANEL NOW
+            </button>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <button id="start-btn" class="btn btn-success" onclick="startMonitoring()">
+                    ▶️ Start Auto-Monitoring
+                </button>
+                <button id="stop-btn" class="btn btn-danger" onclick="stopMonitoring()">
+                    ⏸️ Stop Monitoring
+                </button>
+            </div>
+        </div>
+        
+        <!-- Settings -->
+        <div class="grid">
+            <div class="card">
+                <h3 style="margin-bottom: 1rem;">⏱️ Check Interval</h3>
+                <div class="settings-group">
+                    <label class="settings-label">Seconds between checks</label>
+                    <input type="range" id="interval-slider" min="60" max="3600" step="60" value="{{ check_interval }}" oninput="updateInterval(this.value)">
+                    <div class="range-value"><span id="interval-value">{{ check_interval }}</span>s</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3 style="margin-bottom: 1rem;">🔄 Wipe Cycles</h3>
+                <div class="settings-group">
+                    <label class="settings-label">Number of wipes per clean</label>
+                    <input type="range" id="wipes-slider" min="1" max="10" value="{{ wipe_cycles }}" oninput="updateWipes(this.value)">
+                    <div class="range-value"><span id="wipes-value">{{ wipe_cycles }}</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Logs -->
+        <div class="card">
+            <h3 style="margin-bottom: 1rem;">📝 Activity Log</h3>
+            <div class="logs-container" id="logs-container">
+                <div class="log-line">Loading logs...</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Update status every 2 seconds
+        setInterval(updateStatus, 2000);
+        
+        // Update logs every 5 seconds
+        setInterval(updateLogs, 5000);
+        updateLogs();
+        
+        async function updateStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                document.getElementById('status-text').textContent = data.status.classification;
+                document.getElementById('status-text').className = 'status-badge status-' + data.status.classification.toLowerCase();
+                document.getElementById('confidence').textContent = data.status.confidence.toFixed(1) + '%';
+                document.getElementById('last-check').textContent = data.status.last_check;
+                document.getElementById('total-checks').textContent = data.status.total_checks;
+                document.getElementById('total-cleans').textContent = data.status.total_cleans;
+                document.getElementById('monitoring-status').textContent = data.monitoring_active ? '▶️ Monitoring Active' : '⏸️ Monitoring Paused';
+            } catch (e) {
+                console.error('Status update failed:', e);
+            }
+        }
+        
+        async function updateLogs() {
+            try {
+                const response = await fetch('/api/logs');
+                const data = await response.json();
+                const container = document.getElementById('logs-container');
+                container.innerHTML = data.logs.map(log => 
+                    `<div class="log-line">${log.trim()}</div>`
+                ).join('');
+                container.scrollTop = container.scrollHeight;
+            } catch (e) {
+                console.error('Logs update failed:', e);
+            }
+        }
+        
+        async function manualClean() {
+            const btn = document.getElementById('clean-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Cleaning...';
+            
+            try {
+                await fetch('/api/clean', { method: 'POST' });
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.innerHTML = '🧹 CLEAN PANEL NOW';
+                }, 5000);
+            } catch (e) {
+                alert('Clean failed: ' + e);
+                btn.disabled = false;
+                btn.innerHTML = '🧹 CLEAN PANEL NOW';
+            }
+        }
+        
+        async function startMonitoring() {
+            try {
+                await fetch('/api/monitoring/start', { method: 'POST' });
+                updateStatus();
+            } catch (e) {
+                alert('Start failed: ' + e);
+            }
+        }
+        
+        async function stopMonitoring() {
+            try {
+                await fetch('/api/monitoring/stop', { method: 'POST' });
+                updateStatus();
+            } catch (e) {
+                alert('Stop failed: ' + e);
+            }
+        }
+        
+        function updateInterval(value) {
+            document.getElementById('interval-value').textContent = value;
+            saveSettings();
+        }
+        
+        function updateWipes(value) {
+            document.getElementById('wipes-value').textContent = value;
+            saveSettings();
+        }
+        
+        let saveTimeout;
+        async function saveSettings() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(async () => {
+                const interval = document.getElementById('interval-slider').value;
+                const wipes = document.getElementById('wipes-slider').value;
+                
+                try {
+                    await fetch('/api/settings', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            check_interval: parseInt(interval),
+                            wipe_cycles: parseInt(wipes)
+                        })
+                    });
+                } catch (e) {
+                    console.error('Settings save failed:', e);
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
